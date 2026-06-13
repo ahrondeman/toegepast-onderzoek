@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toegepast Onderzoek - Study Portal</title>
+    <style>
+        :root {
+            --primary: #004d99;
+            --primary-light: #e6f0fa;
+            --secondary: #2db300;
+            --text-main: #333;
+            --bg-light: #f4f7f6;
+            --white: #fff;
+            --border: #ddd;
+            --correct: #d4edda;
+            --incorrect: #f8d7da;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            height: 100vh;
+            background-color: var(--bg-light);
+            color: var(--text-main);
+        }
+
+        /* Sidebar Navigation */
+        nav {
+            width: 280px;
+            background-color: var(--primary);
+            color: var(--white);
+            display: flex;
+            flex-direction: column;
+            padding-top: 20px;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+
+        nav h1 {
+            font-size: 1.2rem;
+            padding: 0 20px;
+            margin-bottom: 30px;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: var(--white);
+            padding: 15px 20px;
+            text-align: left;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s;
+            border-left: 4px solid transparent;
+        }
+
+        .nav-btn:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-btn.active {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-left: 4px solid var(--secondary);
+            font-weight: bold;
+        }
+
+        /* Main Content */
+        main {
+            flex-grow: 1;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        .section {
+            display: none;
+            background: var(--white);
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        h2 {
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary-light);
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+
+        /* Flashcard / Accordion style for exercises */
+        .qa-card {
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+
+        .qa-question {
+            background-color: var(--primary-light);
+            padding: 15px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s;
+        }
+
+        .qa-question:hover {
+            background-color: #d1e3f8;
+        }
+
+        .qa-answer {
+            padding: 15px;
+            background-color: var(--white);
+            display: none;
+            line-height: 1.6;
+            border-top: 1px solid var(--border);
+        }
+
+        .qa-answer.open {
+            display: block;
+        }
+
+        /* Exams */
+        .exam-q {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed var(--border);
+        }
+
+        .exam-q p {
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .options label {
+            display: block;
+            padding: 8px 10px;
+            margin-bottom: 5px;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: background 0.2s;
+        }
+
+        .options label:hover {
+            background-color: var(--bg-light);
+        }
+
+        .options input {
+            margin-right: 10px;
+        }
+
+        .submit-btn {
+            background-color: var(--secondary);
+            color: var(--white);
+            border: none;
+            padding: 12px 25px;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            display: block;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover {
+            background-color: #248f00;
+        }
+
+        .feedback {
+            margin-top: 10px;
+            font-weight: bold;
+            display: none;
+        }
+
+        .correct-opt {
+            background-color: var(--correct) !important;
+            border-color: #c3e6cb !important;
+        }
+
+        .incorrect-opt {
+            background-color: var(--incorrect) !important;
+            border-color: #f5c6cb !important;
+        }
+
+        .score-display {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-top: 20px;
+            padding: 15px;
+            background-color: var(--primary-light);
+            border-radius: 5px;
+            display: none;
+            text-align: center;
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <h1>Toegepast Onderzoek<br><small>Study Portal</small></h1>
+        <button class="nav-btn active" onclick="showSection('theory', this)">Theorie Oefeningen</button>
+        <button class="nav-btn" onclick="showSection('understanding', this)">Inzicht Oefeningen</button>
+        <button class="nav-btn" onclick="showSection('exam1', this)">Proefexamen 1</button>
+        <button class="nav-btn" onclick="showSection('exam2', this)">Proefexamen 2</button>
+    </nav>
+
+    <main>
+        <div id="theory" class="section active">
+            <h2>Theorie Oefeningen</h2>
+            <p>Klik op de vraag om het antwoord te zien. Baseer je antwoorden op de slides.</p>
+
+            <div class="qa-card">
+                <div class="qa-question" onclick="toggleAnswer(this)">Wat is het verschil tussen inductief en deductief redeneren? <span>▼</span></div>
+                <div class="qa-answer">
+                    <strong>Inductief:</strong> Vanuit waarneming/data verzamelen en een patroon herkennen om tot een theorie of hypothese te komen (generaliseren).<br>
+                    <strong>Deductief:</strong> Vanuit een bestaande theorie (generalisering) een hypothese afleiden en deze vervolgens toetsen via waarneming.
+                </div>
+            </div>
+
+            <div class="qa-card">
+                <div class="qa-question" onclick="toggleAnswer(this)">Wat is het verschil tussen Positivisme en Constructivisme? <span>▼</span></div>
+                <div class="qa-answer">
+                    <strong>Positivisme:</strong> De waarheid bestaat objectief en kan d.m.v. metingen in kaart worden gebracht (vaak kwantitatief, bv. natuurkunde).<br>
+                    <strong>Constructivisme:</strong> Er is niet één objectieve werkelijkheid; de werkelijkheid is subjectief en mensen hebben hun eigen opvattingen (vaak kwalitatief, bv. sociologie).
+                </div>
+            </div>
+
+            <div class="qa-card">
+                <div class="qa-question" onclick="toggleAnswer(this)">Benoem de 3 kwaliteitscriteria voor kwalitatief onderzoek. <span>▼</span></div>
+                <div class="qa-answer">
+                    1. <strong>Afhankelijkheid (Dependability)</strong> - is de studie herhaalbaar en consistent (tegenhanger betrouwbaarheid).<br>
+                    2. <strong>Geloofwaardigheid (Credibility)</strong> - sluiten de bevindingen aan bij de ervaringen van deelnemers (tegenhanger interne validiteit).<br>
+                    3. <strong>Overdraagbaarheid (Transferability)</strong> - zijn resultaten toepasbaar in andere contexten (tegenhanger externe validiteit).
+                </div>
+            </div>
+
+            <div class="qa-card">
+                <div class="qa-question" onclick="toggleAnswer(this)">Welke 3 basis ethische principes beschrijft het Belmont Rapport (1979)? <span>▼</span></div>
+                <div class="qa-answer">
+                    1. <strong>Respect voor personen:</strong> vereiste van geïnformeerde toestemming (informed consent) en bescherming van kwetsbaren.<br>
+                    2. <strong>Principe van weldadigheid (beneficence):</strong> "do no harm", maximaliseren van voordelen en minimaliseren van schade (risk-benefit analysis).<br>
+                    3. <strong>Rechtvaardigheid (justice):</strong> voordelen en lasten eerlijk verdelen, geen kwetsbare groepen uitbuiten.
+                </div>
+            </div>
+
+            <div class="qa-card">
+                <div class="qa-question" onclick="toggleAnswer(this)">Wat zijn de 5 principes van Human-Centered Design (HCD)? <span>▼</span></div>
+                <div class="qa-answer">
+                    1. <strong>Empathie:</strong> Begrijpen van behoeften, ervaringen en emoties.<br>
+                    2. <strong>Participatie:</strong> Actief betrekken van gebruikers/stakeholders.<br>
+                    3. <strong>Iteratief ontwerpen:</strong> Werken in cycli van proberen, testen, leren en verbeteren.<br>
+                    4. <strong>Systemisch denken:</strong> De gebruiker bekijken binnen de context/het ecosysteem.<br>
+                    5. <strong>Inclusiviteit:</strong> Bewust rekening houden met diversiteit en toegankelijkheid.
+                </div>
+            </div>
+
+            <div class="qa-card">
+                <div class="qa-question" onclick="toggleAnswer(this)">Wat is het verschil tussen Practice-based en Practice-led research? <span>▼</span></div>
+                <div class="qa-answer">
+                    <strong>Practice-based:</strong> Het ontwerpresultaat (artefact) staat centraal als drager van nieuwe kennis.<br>
+                    <strong>Practice-led:</strong> Onderzoek naar de eigen ontwerpaanpak; de nadruk ligt op de inzichten over hoe de praktijk werkt, niet noodzakelijk op het eindproduct.
+                </div>
+            </div>
+
+             <div class="qa-card">
+                <div class="qa-question" onclick="toggleAnswer(this)">Wat houdt de Theory of Planned Behavior in? <span>▼</span></div>
+                <div class="qa-answer">
+                    Een psychologisch gedragsmodel dat via gedragsintentie ('bereidheid') toekomstig gedrag voorspelt. Het wordt beïnvloed door 3 factoren:<br>
+                    1. <strong>Attitude:</strong> Hoe positief/negatief staat men tegenover het gedrag.<br>
+                    2. <strong>Subjectieve norm:</strong> Sociale druk of verwachtingen van anderen.<br>
+                    3. <strong>Ervaren controle:</strong> In hoeverre men denkt het gedrag te kúnnen uitvoeren.
+                </div>
+            </div>
+        </div>
+
+        <div id="understanding" class="section">
+            <h2>Inzicht Oefeningen</h2>
+            <p>Analyseer de scenario's uit de lessen. Klik om je inzichten te controleren.</p>
+
+            <div class="qa-card">
+                <div class="qa-question" onclick="toggleAnswer(this)">Scenario: Survivorship Bias bij Bommenwerpers <span>▼</span></div>
+                <div class="qa-answer">
+                    <strong>Vraag:</strong> In de Tweede Wereldoorlog keek men naar kogelgaten in terugkerende vliegtuigen om te bepalen waar bepantsering nodig was. Waarom stelde Abraham Wald dat dit fout was?<br><br>
+                    <strong>Inzicht:</strong> Dit is een klassiek voorbeeld van <em>Survivorship bias</em>. Men keek enkel naar de vliegtuigen die overleefden (terugkeerden). De plekken zonder gaten bij de terugkerende vliegtuigen waren juist de plekken waar de neergeschoten vliegtuigen fataal geraakt waren. Men moest de bepantsering juist aanbrengen waar géén gaten zaten bij de overlevers.
+                </div>
+            </div>
+
+            <div class="qa-card">
+                <div class="qa-question" onclick="toggleAnswer(this)">Scenario: Kraamvrouwenkoorts (Semmelweis) <span>▼</span></div>
+                <div class="qa-answer">
+                    <strong>Vraag:</strong> Ignaz Semmelweis observeerde dat kraamvrouwenkoorts vaker voorkwam bij bevallingen geholpen door studenten die ook in het mortuarium werkten. Hij bedacht de theorie dat er 'iets' in lijken zat en liet iedereen handen wassen met bleekwater, wat succesvol was. Is zijn redenering inductief of deductief?<br><br>
+                    <strong>Inzicht:</strong> <em>Inductief</em>. Hij vertrok vanuit specifieke waarnemingen in de praktijk, herkende een patroon, en formuleerde op basis daarvan een nieuwe theorie (dat een overdraagbare stof uit lijken de oorzaak was).
+                </div>
+            </div>
+
+            <div class="qa-card">
+                <div class="qa-question" onclick="toggleAnswer(this)">Scenario: Klassieke Muziek en Rekentaken (Interne Validiteit) <span>▼</span></div>
+                <div class="qa-answer">
+                    <strong>Vraag:</strong> Een experiment toont aan dat mensen met klassieke muziek beter presteren op een rekentaak. Kun je direct concluderen dat de muziek de oorzaak is? Wat zijn mogelijke bedreigingen voor de <em>interne validiteit</em>?<br><br>
+                    <strong>Inzicht:</strong> Correlatie is geen causatie. Interne validiteit vereist het uitsluiten van alternatieve verklaringen. Mogelijke bedreigingen zijn <em>onbekende variabelen</em> (zoals IQ, leeftijd, tijdstip van de dag) of <em>storende variabelen (confounding variables)</em> die zowel de muziekconditie als de prestatie beïnvloeden. Dit kan enkel uitgesloten worden door goede randomisatie van de proefpersonen.
+                </div>
+            </div>
+
+            <div class="qa-card">
+                <div class="qa-question" onclick="toggleAnswer(this)">Scenario: Herbruikbare Afhaalverpakkingen (Enquête) <span>▼</span></div>
+                <div class="qa-answer">
+                    <strong>Vraag:</strong> Je wil enquêteren of jongeren herbruikbare verpakkingen willen gebruiken. Waarom is de vraag "Gebruik je vaak een herbruikbare beker en tas?" een slechte vraag, en hoe verbeter je deze?<br><br>
+                    <strong>Inzicht:</strong> Het is een <em>dubbelvoudige vraag</em> (beker én tas tegelijkertijd) en gebruikt de vage, subjectieve term <em>"vaak"</em>. Oplossing: Splits de vraag. Bijv: "Hoe vaak gebruik je een herbruikbare beker voor afhaal?" met specifieke antwoordopties zoals "Dagelijks", "Wekelijks", "Nooit".
+                </div>
+            </div>
+
+            <div class="qa-card">
+                <div class="qa-question" onclick="toggleAnswer(this)">Scenario: Tupperware in the Space Station (Action Research) <span>▼</span></div>
+                <div class="qa-answer">
+                    <strong>Vraag:</strong> Tupperware werkte met NASA om groenten te kweken in microzwaartekracht (PONDS-module). Ze ontwierpen een module, lanceerden het, bekeken video's van
